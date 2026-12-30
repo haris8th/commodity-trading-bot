@@ -1,1 +1,1 @@
-web: gunicorn --bind 0.0.0.0:$PORT dashboard_server_simple:app
+web: gunicorn --bind 0.0.0.0:$PORT app:app
