@@ -185,7 +185,29 @@ class DashboardManager:
         thread.start()
 
 # Initialize manager
-manager = DashboardManager()
+# Initialize manager lazily to avoid startup errors
+manager = None
+
+def get_manager():
+    global manager
+    if manager is None:
+        try:
+            manager = DashboardManager()
+        except Exception as e:
+            print(f"Error initializing DashboardManager: {e}")
+            # Create a minimal manager object
+            manager = DashboardManager.__new__(DashboardManager)
+            manager.ib = None
+            manager.connected = False
+            manager.portfolio = []
+            manager.trades = []
+            manager.account_info = {}
+            manager.market_data = {}
+            manager.strategy_manager = None
+    return manager
+
+# Update all references to manager to use get_manager()
+# This will be called in route handlers
 
 # Routes
 @app.route('/')
