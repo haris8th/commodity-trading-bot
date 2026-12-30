@@ -403,14 +403,17 @@ if __name__ == '__main__':
     # Create templates directory if it doesn't exist
     os.makedirs('templates', exist_ok=True)
 
+    # Get port from environment variable (Railway) or default to 5000
+    port = int(os.getenv('PORT', 5000))
+
     print('='*60)
     print('TRADING DASHBOARD SERVER')
     print('='*60)
-    print('\nStarting server on http://localhost:5000')
+    print(f'\nStarting server on http://localhost:{port}')
     print('\nOptions:')
-    print('  1. Paper Trading Dashboard: http://localhost:5000')
+    print(f'  1. Paper Trading Dashboard: http://localhost:{port}')
     print('  2. Connect to IB account: Click "Connect to IB" button')
     print('  3. View live trades: Updates every 5 seconds')
     print('\nPress Ctrl+C to stop\n')
 
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    app.run(debug=False, host='0.0.0.0', port=port)
