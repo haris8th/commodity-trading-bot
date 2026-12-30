@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Dashboard - Professional</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f5f7fa;
+            color: #2c3e50;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            background: white;
+            padding: 24px 32px;
+            border-radius: 12px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #1e3a5f;
+        }
+
+        h1 {
+            color: #1e3a5f;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-info {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-connected {
+            background: #ecf5f0;
+            color: #0f7938;
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #0f7938;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        /* ===== METRICS GRID ===== */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-top: 3px solid #2563eb;
+        }
+
+        .metric-label {
+            color: #718096;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1e3a5f;
+            margin-bottom: 8px;
+        }
+
+        .metric-value.positive {
+            color: #0f7938;
+        }
+
+        .metric-value.negative {
+            color: #dc2626;
+        }
+
+        .metric-subtext {
+            font-size: 12px;
+            color: #a0aec0;
+        }
+
+        /* ===== CHARTS ===== */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .chart-title {
+            color: #1e3a5f;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 16px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 12px;
+        }
+
+        /* ===== TABLE ===== */
+        .table-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 28px;
+        }
+
+        .table-title {
+            color: #1e3a5f;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #475569;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        /* ===== MODAL ===== */
+        #mt5Modal {
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            padding: 28px;
+            border-bottom: 1px solid #e2e8f0;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-header h2 {
+            color: #1e3a5f;
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .modal-body {
+            padding: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-hint {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 6px;
+        }
+
+        .modal-footer {
+            padding: 20px 28px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            border-radius: 0 0 12px 12px;
+            background: #f8fafc;
+        }
+
+        .btn-cancel {
+            background: #e2e8f0;
+            color: #2c3e50;
+        }
+
+        .btn-cancel:hover {
+            background: #cbd5e0;
+        }
+
+        .status-message {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+            text-align: center;
+        }
+
+        .status-message.success {
+            background: #ecf5f0;
+            color: #0f7938;
+            display: block;
+        }
+
+        .status-message.error {
+            background: #fef2f2;
+            color: #dc2626;
+            display: block;
+        }
+
+        .status-message.loading {
+            background: #eff6ff;
+            color: #1e40af;
+            display: block;
+        }
+
+        /* ===== STATS GRID ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 3px solid #2563eb;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #718096;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e3a5f;
+        }
+
+        .update-time {
+            font-size: 12px;
+            color: #a0aec0;
+            text-align: right;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+
+            .header-info {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .metrics-grid,
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>📊 Trading Dashboard</h1>
+            <div class="header-info">
+                <div class="status-badge status-connected">
+                    <div class="pulse"></div>
+                    <span id="connectionStatus">Paper Trading</span>
+                </div>
+                <button class="btn btn-primary" onclick="showMT5Modal()">🔗 Connect Account</button>
+                <button class="btn btn-primary" onclick="goToStrategies()" style="background: #7c3aed;">📊 View Strategies</button>
+            </div>
+        </header>
+
+        <!-- MT5 Connection Modal -->
+        <div id="mt5Modal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; display:none; justify-content:center; align-items:center;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>🔗 Connect Trading Account</h2>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Select Broker</label>
+                        <select id="mt5Broker" onchange="updateServerOptions()">
+                            <option value="">-- Select Broker --</option>
+                            <option value="XM">XM Global</option>
+                            <option value="PEPPERSTONE">Pepperstone</option>
+                            <option value="EXNESS">Exness</option>
+                            <option value="HOTFOREX">HotForex</option>
+                            <option value="FXCM">FXCM</option>
+                            <option value="ICMARKETS">IC Markets</option>
+                            <option value="ROBOFOREX">RoboForex</option>
+                            <option value="ETORO">eToro</option>
+                            <option value="OANDA">OANDA</option>
+                            <option value="AXIORY">Axiory</option>
+                            <option value="LIBERTEX">Libertex</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Account Type</label>
+                        <select id="mt5Server">
+                            <option value="">-- Select Broker First --</option>
+                        </select>
+                        <div class="form-hint">MT4/MT5 Demo or Live account</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Account Number</label>
+                        <input type="text" id="mt5Account" placeholder="e.g., 123456789">
+                        <div class="form-hint">Your trading account number</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Trading Password</label>
+                        <input type="password" id="mt5Password" placeholder="••••••••••">
+                        <div class="form-hint">Not your email password - trading password only</div>
+                    </div>
+
+                    <div id="mt5Status" class="status-message"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-cancel" onclick="closeMT5Modal()" id="cancelBtn">Cancel</button>
+                    <button class="btn btn-primary" onclick="connectMT5()" id="connectBtn">Connect</button>
+                </div>
+
+                <div style="padding: 16px 28px; background:#f0f4ff; border-radius:0 0 12px 12px; display:none;" id="accountsList">
+                    <label style="font-weight:600; color:#1e3a5f; display:block; margin-bottom:12px;">Saved Accounts</label>
+                    <div id="savedAccountsContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">Account Balance</div>
+                <div class="metric-value">$<span id="balance">10,000.00</span></div>
+                <div class="metric-subtext">Available cash</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">Portfolio Value</div>
+                <div class="metric-value">$<span id="portfolio">10,000.00</span></div>
+                <div class="metric-subtext">Total account equity</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">Total P&L</div>
+                <div class="metric-value" id="pnlValue">$0.00</div>
+                <div class="metric-subtext"><span id="pnlPercent">0.00%</span> return</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-label">Win Rate</div>
+                <div class="metric-value"><span id="winRate">0</span>%</div>
+                <div class="metric-subtext"><span id="winStats">0 W / 0 L</span></div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-title">📈 Equity Curve</div>
+                <div class="chart-container">
+                    <canvas id="equityChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">🎯 Win/Loss Distribution</div>
+                <div class="chart-container">
+                    <canvas id="winLossChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="chart-card" style="margin-bottom: 28px;">
+            <div class="chart-title">📊 Trading Statistics</div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Total Trades</div>
+                    <div class="stat-value"><span id="statTrades">0</span></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Average Win</div>
+                    <div class="stat-value">$<span id="statAvgWin">0.00</span></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Average Loss</div>
+                    <div class="stat-value">$<span id="statAvgLoss">0.00</span></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Profit Factor</div>
+                    <div class="stat-value"><span id="statProfitFactor">0.00</span>x</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Trades -->
+        <div class="table-section">
+            <div class="table-title">📋 Recent Trades</div>
+            <table id="tradesTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Entry Time</th>
+                        <th>Entry Price</th>
+                        <th>Exit Time</th>
+                        <th>Exit Price</th>
+                        <th>P&L</th>
+                        <th>Return %</th>
+                    </tr>
+                </thead>
+                <tbody id="tradesBody">
+                    <tr><td colspan="7" style="text-align:center; color:#a0aec0; padding:40px;">No trades yet</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="update-time">
+            Last Updated: <span id="updateTime">Never</span>
+        </div>
+    </div>
+
+    <script>
+        let equityChart, winLossChart;
+
+        function initCharts() {
+            const ctxEquity = document.getElementById('equityChart').getContext('2d');
+            equityChart = new Chart(ctxEquity, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Portfolio Equity',
+                        data: [],
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.05)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: { callback: v => '$' + v.toLocaleString() },
+                            grid: { color: '#e2e8f0' }
+                        },
+                        x: { grid: { color: '#e2e8f0' } }
+                    }
+                }
+            });
+
+            const ctxWinLoss = document.getElementById('winLossChart').getContext('2d');
+            winLossChart = new Chart(ctxWinLoss, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Wins', 'Losses'],
+                    datasets: [{
+                        data: [0, 0],
+                        backgroundColor: ['#0f7938', '#dc2626'],
+                        borderColor: 'white',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        function updateServerOptions() {
+            const broker = document.getElementById('mt5Broker').value;
+            const serverSelect = document.getElementById('mt5Server');
+
+            const brokerConfigs = {
+                'XM': [{l: '🏦 MT5 Demo', v: 'XMGlobal-MT5 9'}, {l: '🏦 MT5 Live', v: 'XMGlobal-MT5 9'}, {l: '🏦 MT4 Demo', v: 'XM-MT4-Demo'}, {l: '🏦 MT4 Live', v: 'XM-MT4-Live'}],
+                'PEPPERSTONE': [{l: '🏦 MT5 Demo', v: 'P-MT5-Demo'}, {l: '🏦 MT5 Live', v: 'P-MT5-Live'}, {l: '🏦 MT4 Demo', v: 'P-MT4-Demo'}, {l: '🏦 MT4 Live', v: 'P-MT4-Live'}],
+                'EXNESS': [{l: '🏦 MT5 Demo', v: 'E-MT5-Demo'}, {l: '🏦 MT5 Live', v: 'E-MT5-Live'}, {l: '🏦 MT4 Demo', v: 'E-MT4-Demo'}, {l: '🏦 MT4 Live', v: 'E-MT4-Live'}],
+                'HOTFOREX': [{l: '🏦 MT5 Demo', v: 'HF-MT5-Demo'}, {l: '🏦 MT5 Live', v: 'HF-MT5-Live'}, {l: '🏦 MT4 Demo', v: 'HF-MT4-Demo'}, {l: '🏦 MT4 Live', v: 'HF-MT4-Live'}],
+                'FXCM': [{l: '🏦 MT5 Demo', v: 'FX-MT5-Demo'}, {l: '🏦 MT5 Live', v: 'FX-MT5-Live'}, {l: '🏦 MT4 Demo', v: 'FX-MT4-Demo'}, {l: '🏦 MT4 Live', v: 'FX-MT4-Live'}],
+                'ICMARKETS': [{l: '🏦 MT5 Demo', v: 'IC-MT5-Demo'}, {l: '🏦 MT5 Live', v: 'IC-MT5-Live'}, {l: '🏦 MT4 Demo', v: 'IC-MT4-Demo'}, {l: '🏦 MT4 Live', v: 'IC-MT4-Live'}],
+                'ROBOFOREX': [{l: '🏦 MT5 Demo', v: 'RF-MT5-Demo'}, {l: '🏦 MT5 Live', v: 'RF-MT5-Live'}, {l: '🏦 MT4 Demo', v: 'RF-MT4-Demo'}, {l: '🏦 MT4 Live', v: 'RF-MT4-Live'}],
+                'ETORO': [{l: '🏦 MT5 Demo', v: 'ET-MT5-Demo'}, {l: '🏦 MT5 Live', v: 'ET-MT5-Live'}, {l: '🏦 MT4 Demo', v: 'ET-MT4-Demo'}, {l: '🏦 MT4 Live', v: 'ET-MT4-Live'}],
+                'OANDA': [{l: '🏦 MT5 Demo', v: 'ON-MT5-Demo'}, {l: '🏦 MT5 Live', v: 'ON-MT5-Live'}, {l: '🏦 MT4 Demo', v: 'ON-MT4-Demo'}, {l: '🏦 MT4 Live', v: 'ON-MT4-Live'}],
+                'AXIORY': [{l: '🏦 MT5 Demo', v: 'AX-MT5-Demo'}, {l: '🏦 MT5 Live', v: 'AX-MT5-Live'}, {l: '🏦 MT4 Demo', v: 'AX-MT4-Demo'}, {l: '🏦 MT4 Live', v: 'AX-MT4-Live'}],
+                'LIBERTEX': [{l: '🏦 MT5 Demo', v: 'LX-MT5-Demo'}, {l: '🏦 MT5 Live', v: 'LX-MT5-Live'}, {l: '🏦 MT4 Demo', v: 'LX-MT4-Demo'}, {l: '🏦 MT4 Live', v: 'LX-MT4-Live'}]
+            };
+
+            serverSelect.innerHTML = '';
+            if (broker && brokerConfigs[broker]) {
+                brokerConfigs[broker].forEach(option => {
+                    const opt = document.createElement('option');
+                    opt.value = option.v;
+                    opt.textContent = option.l;
+                    serverSelect.appendChild(opt);
+                });
+            } else {
+                serverSelect.innerHTML = '<option value="">-- Select Broker First --</option>';
+            }
+        }
+
+        function goToStrategies() {
+            window.location.href = '/strategies';
+        }
+
+        function showMT5Modal() {
+            document.getElementById('mt5Modal').style.display = 'flex';
+            loadSavedAccounts();
+        }
+
+        function closeMT5Modal() {
+            document.getElementById('mt5Modal').style.display = 'none';
+        }
+
+        // Multi-Account Support
+        function saveAccount() {
+            const broker = document.getElementById('mt5Broker').value;
+            const account = document.getElementById('mt5Account').value;
+            const password = document.getElementById('mt5Password').value;
+            const server = document.getElementById('mt5Server').value;
+
+            if (!broker || !account || !server) return;
+
+            let accounts = JSON.parse(localStorage.getItem('mt5Accounts') || '[]');
+            accounts = accounts.filter(a => a.account !== account); // Remove if exists
+            accounts.push({ broker, account, password, server });
+            localStorage.setItem('mt5Accounts', JSON.stringify(accounts));
+        }
+
+        function loadSavedAccounts() {
+            const accounts = JSON.parse(localStorage.getItem('mt5Accounts') || '[]');
+            const container = document.getElementById('savedAccountsContainer');
+            const listDiv = document.getElementById('accountsList');
+
+            if (accounts.length === 0) {
+                listDiv.style.display = 'none';
+                return;
+            }
+
+            listDiv.style.display = 'block';
+            container.innerHTML = accounts.map(acc => `
+                <button class="btn" onclick="loadAccount('${acc.broker}', '${acc.account}', '${acc.password}', '${acc.server}')" style="background:#2563eb; color:white; text-align:left; padding:12px; border-radius:6px;">
+                    <strong>${acc.broker}</strong> - ${acc.account}
+                </button>
+            `).join('');
+        }
+
+        function loadAccount(broker, account, password, server) {
+            document.getElementById('mt5Broker').value = broker;
+            document.getElementById('mt5Account').value = account;
+            document.getElementById('mt5Password').value = password;
+            updateServerOptions();
+            document.getElementById('mt5Server').value = server;
+        }
+
+        function deleteAccount(account) {
+            let accounts = JSON.parse(localStorage.getItem('mt5Accounts') || '[]');
+            accounts = accounts.filter(a => a.account !== account);
+            localStorage.setItem('mt5Accounts', JSON.stringify(accounts));
+            loadSavedAccounts();
+        }
+
+        function connectMT5() {
+            const broker = document.getElementById('mt5Broker').value;
+            const account = document.getElementById('mt5Account').value;
+            const password = document.getElementById('mt5Password').value;
+            const server = document.getElementById('mt5Server').value;
+            const statusDiv = document.getElementById('mt5Status');
+
+            if (!broker) {
+                statusDiv.textContent = '❌ Please select a broker';
+                statusDiv.className = 'status-message error';
+                return;
+            }
+
+            if (!account || !password) {
+                statusDiv.textContent = '❌ Please enter account and password';
+                statusDiv.className = 'status-message error';
+                return;
+            }
+
+            statusDiv.textContent = '⏳ Connecting...';
+            statusDiv.className = 'status-message loading';
+
+            fetch('/api/mt5/connect', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ broker, account_number: account, password, server })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    saveAccount(); // Save account for future use
+                    statusDiv.textContent = '✅ ' + data.message;
+                    statusDiv.className = 'status-message success';
+                    document.getElementById('connectionStatus').textContent = `Connected - ${account}`;
+                    setTimeout(closeMT5Modal, 2000);
+                    refreshData();
+                } else {
+                    statusDiv.textContent = '❌ ' + data.message;
+                    statusDiv.className = 'status-message error';
+                }
+            })
+            .catch(error => {
+                statusDiv.textContent = '❌ Connection error: ' + error.message;
+                statusDiv.className = 'status-message error';
+            });
+        }
+
+        function refreshData() {
+            fetch('/api/account').then(r => r.json()).then(data => {
+                document.getElementById('balance').textContent = data.cash.toLocaleString('en-US', {maximumFractionDigits: 2});
+                document.getElementById('portfolio').textContent = data.portfolio_value.toLocaleString('en-US', {maximumFractionDigits: 2});
+            });
+
+            fetch('/api/statistics').then(r => r.json()).then(data => {
+                const pnl = data.total_pnl;
+                document.getElementById('pnlValue').textContent = '$' + Math.abs(pnl).toLocaleString('en-US', {maximumFractionDigits: 2});
+                document.getElementById('pnlValue').className = 'metric-value ' + (pnl >= 0 ? 'positive' : 'negative');
+                document.getElementById('pnlPercent').textContent = data.total_return.toFixed(2) + '%';
+                document.getElementById('winRate').textContent = data.win_rate.toFixed(1);
+                document.getElementById('winStats').textContent = data.winning_trades + ' W / ' + data.losing_trades + ' L';
+
+                document.getElementById('statTrades').textContent = data.total_trades;
+                document.getElementById('statAvgWin').textContent = data.avg_win.toFixed(2);
+                document.getElementById('statAvgLoss').textContent = Math.abs(data.avg_loss).toFixed(2);
+                document.getElementById('statProfitFactor').textContent = (data.avg_loss !== 0 ? (data.avg_win / Math.abs(data.avg_loss)).toFixed(2) : '0.00');
+
+                if (winLossChart) {
+                    winLossChart.data.datasets[0].data = [data.winning_trades, data.losing_trades];
+                    winLossChart.update();
+                }
+            });
+
+            fetch('/api/trades').then(r => r.json()).then(data => {
+                const tbody = document.getElementById('tradesBody');
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#a0aec0; padding:40px;">No trades yet</td></tr>';
+                } else {
+                    tbody.innerHTML = data.map((t, i) => `
+                        <tr>
+                            <td>${data.length - i}</td>
+                            <td>${new Date(t.entry_time).toLocaleString()}</td>
+                            <td>$${t.entry_price.toFixed(2)}</td>
+                            <td>${new Date(t.exit_time).toLocaleString()}</td>
+                            <td>$${t.exit_price.toFixed(2)}</td>
+                            <td style="color:${t.pnl >= 0 ? '#0f7938' : '#dc2626'};font-weight:600;">$${t.pnl.toFixed(2)}</td>
+                            <td><span style="background:${t.pnl >= 0 ? '#ecf5f0' : '#fef2f2'};color:${t.pnl >= 0 ? '#0f7938' : '#dc2626'};padding:4px 8px;border-radius:4px;font-weight:600;font-size:12px;">${t.return_pct.toFixed(2)}%</span></td>
+                        </tr>
+                    `).join('');
+                }
+            });
+
+            document.getElementById('updateTime').textContent = new Date().toLocaleTimeString();
+        }
+
+        // Initialize on page load
+        initCharts();
+        refreshData();
+        setInterval(refreshData, 5000);
+
+        // Ensure buttons are properly wired
+        document.addEventListener('DOMContentLoaded', function() {
+            const connectBtn = document.getElementById('connectBtn');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const headerBtn = document.querySelector('header .btn-primary');
+
+            if (connectBtn) connectBtn.addEventListener('click', connectMT5);
+            if (cancelBtn) cancelBtn.addEventListener('click', closeMT5Modal);
+            if (headerBtn) headerBtn.addEventListener('click', showMT5Modal);
+        });
+    </script>
+</body>
+</html>
