@@ -4,14 +4,25 @@ Real-time display of trades with IB account integration
 """
 
 from flask import Flask, render_template, jsonify, request
-from ib_insync import IB, Future, util
 import pandas as pd
 import json
 import os
 from datetime import datetime, timedelta
 import threading
 import time
-from strategy_manager import StrategyManager
+
+# Handle optional imports for compatibility with different environments
+try:
+    from ib_insync import IB, Future, util
+except ImportError:
+    IB = None
+    Future = None
+    util = None
+
+try:
+    from strategy_manager import StrategyManager
+except ImportError:
+    StrategyManager = None
 
 app = Flask(__name__)
 
@@ -23,8 +34,10 @@ class DashboardManager:
         self.trades = []
         self.account_info = {}
         self.market_data = {}
-        self.strategy_manager = StrategyManager()  # Initialize strategy manager
-        self.load_trades()
+        # Initialize strategy manager if available
+        self.strategy_manager = StrategyManager() if StrategyManager else None
+        if hasattr(self, 'load_trades'):
+            self.load_trades()
 
     def connect_ib(self, host='127.0.0.1', port=7497, client_id=1):
         """Connect to Interactive Brokers"""
