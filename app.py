@@ -12,7 +12,7 @@ def hello():
     <!DOCTYPE html>
     <html>
     <head>
-        <title>Trading Bot - LIVE</title>
+        <title>✨ TRADING BOT - LIVE ON RAILWAY ✨</title>
         <style>
             body { font-family: Arial, sans-serif; padding: 20px; background: #1a1a2e; color: white; }
             h1 { color: #00ff00; }
