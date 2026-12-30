@@ -1,1 +1,1 @@
-web: python dashboard_server.py
+web: python dashboard_server_simple.py
